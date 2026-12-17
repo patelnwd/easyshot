@@ -1,0 +1,25 @@
+body { width: 352px; padding: 14px 12px 10px }
+header { padding: 0 5px 12px }
+label, footer { display: flex; align-items: center; color: var(--muted); font-size: 12px }
+label { position: relative }
+label svg { position: absolute; left: 7px; transform: scale(.72); pointer-events: none }
+select { font-weight: 500; padding: 7px 4px 7px 32px }
+main button {
+  width: 100%; padding: 10px; gap: 11px; border: none; text-align: left;
+  font-size: 13px; font-weight: 500; justify-content: flex-start;
+}
+main .icon { width: 19px; height: 19px; color: var(--accent) }
+kbd { margin-left: auto; font: 12px system-ui; color: var(--muted) }
+button[data-mode=quick] { background: #eeefff; color: #3936c9; font-weight: 650; margin-bottom: 6px }
+button[data-mode=tabs], button[data-mode=advanced] { margin-top: 8px; position: relative }
+button[data-mode=tabs]::before, button[data-mode=advanced]::before {
+  content: ""; position: absolute; top: -5px; left: 8px; right: 8px; border-top: 1px solid var(--border)
+}
+button[aria-controls]::after {
+  content: ""; width: 6px; height: 6px; margin: 0 6px 0 auto;
+  border: solid #868aa1; border-width: 2px 2px 0 0; transform: rotate(45deg)
+}
+button[aria-expanded=true]::after { transform: rotate(135deg) }
+main div { margin: 0 0 4px 17px; padding-left: 9px; border-left: 2px solid #e6e6ff }
+main div button { padding-block: 7px }
+footer { justify-content: center; padding: 10px 0 2px; font-size: 11px }

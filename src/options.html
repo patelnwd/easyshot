@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Options · EasyShot</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1><img src="icons/logo.svg" alt="">EasyShot</h1></header>
+    <section>
+      <h2>Capture options</h2>
+      <p>Quick save downloads the entire page using these settings. The toolbar timer overrides the delay for one capture.</p>
+      <form>
+        <label>Delay
+          <select name="delay">
+            <option value="0">No delay</option><option value="3">3 seconds</option>
+            <option value="5">5 seconds</option><option value="10">10 seconds</option>
+          </select>
+        </label>
+        <label>Download format
+          <select name="format">
+            <option value="png">PNG</option><option value="jpeg">JPEG</option>
+            <option value="webp">WebP</option><option value="pdf">PDF</option>
+          </select>
+        </label>
+        <label>Single capture size
+          <select name="resolution">
+            <option value="auto">Automatic</option>
+            <option value="original">Full resolution</option>
+            <option value="hd">Full HD (1920 × 1080)</option>
+          </select>
+        </label>
+        <div class="buttons">
+          <button type="submit" class="primary">Save options</button>
+          <button type="reset">Reset defaults</button>
+          <span role="status"></span>
+        </div>
+      </form>
+    </section>
+    <section>
+      <h3>Keyboard shortcuts</h3>
+      <div id="commands"></div>
+      <p id="instructions"></p>
+    </section>
+    <section>
+      <h3>Batch capture access</h3>
+      <p id="access"></p>
+      <button id="remove" hidden>Remove site access</button>
+    </section>
+  </main>
+</body>
+</html>

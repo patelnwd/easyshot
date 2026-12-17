@@ -1,0 +1,21 @@
+{
+  "name": "easyshot",
+  "version": "1.0.0",
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "description": "Local browser screenshots for tabs, pages, areas, elements, scrolling panels and displays.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test \"test/*.test.js\"",
+    "test:browser": "pnpm run build && node test/browser.js",
+    "package": "node scripts/build.js --zip"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.0"
+  }
+}
