@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch capture · EasyShot</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="batch.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1><img src="icons/logo.svg" alt="">EasyShot</h1></header>
+    <section>
+      <h2 id="title">Capture all tabs</h2>
+      <p id="intro">Capture the entire page of each web tab in this window, in tab order. Browser pages and extension tabs are skipped.</p>
+      <form>
+        <fieldset>
+          <div id="list" hidden>
+            <label for="urls">One web address per line</label>
+            <textarea id="urls" rows="6" placeholder="https://example.com/" spellcheck="false"></textarea>
+          </div>
+          <label>Save as
+            <select id="output">
+              <option value="png">PNG images (.zip)</option>
+              <option value="jpeg">JPEG images (.zip)</option>
+              <option value="webp">WebP images (.zip)</option>
+              <option value="pdf">Combined PDF</option>
+            </select>
+          </label>
+          <label>Delay per page
+            <select id="delay">
+              <option value="0">No delay</option><option value="3">3 seconds</option>
+              <option value="5">5 seconds</option><option value="10">10 seconds</option>
+            </select>
+          </label>
+          <p>EasyShot will request access to all sites and activate each page in turn. It releases newly granted access when finished. Switching tabs stops the batch.</p>
+        </fieldset>
+        <div class="buttons">
+          <button id="start" class="primary">Start capture</button>
+          <button id="stop" type="button" hidden>Stop</button>
+          <button id="download" type="button" hidden>Download</button>
+        </div>
+      </form>
+      <progress hidden aria-label="Batch progress"></progress>
+      <p role="status"></p>
+      <ol></ol>
+    </section>
+  </main>
+</body>
+</html>

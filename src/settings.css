@@ -1,0 +1,24 @@
+body { background: #f5f6fc; padding: clamp(16px, 5vw, 64px) 16px }
+main { max-width: 620px; margin: auto }
+header { margin-bottom: 24px }
+section {
+  border: 1px solid var(--border); background: white; padding: clamp(16px, 4vw, 28px);
+  margin: 16px 0; border-radius: 16px; box-shadow: 0 4px 20px #1e215408;
+}
+h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.6px }
+h3 { margin: 0 0 12px; font-size: 16px }
+p { color: var(--muted); line-height: 1.6; margin: 8px 0 18px }
+p:last-child { margin-bottom: 0 }
+label, .row, .buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px }
+label, .row { justify-content: space-between; font-weight: 500 }
+select { min-width: 156px }
+textarea { width: 100%; border: 1px solid #c9cde0; border-radius: 9px; padding: 12px; resize: vertical; color: inherit; font: inherit }
+kbd { padding: 4px 8px; border-radius: 6px; color: var(--muted); background: #f2f3fa; font: 13px system-ui }
+fieldset { padding: 0; border: none; margin: 0; min-width: 0 }
+.primary { background: var(--accent); color: white; border-color: var(--accent) }
+.primary:enabled:hover { background: #3934c7; color: white }
+[role=status] { color: var(--accent); overflow-wrap: anywhere }
+progress { width: 100%; accent-color: var(--accent); margin-top: 12px }
+ol { padding-left: 24px; margin-bottom: 0 }
+li { padding: 5px 0; overflow-wrap: anywhere; color: var(--muted) }
+li.failed { color: #ac2f34 }

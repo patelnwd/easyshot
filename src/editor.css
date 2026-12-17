@@ -1,0 +1,40 @@
+body { height: 100dvh; display: flex; flex-direction: column }
+header, footer { padding: 13px 24px; gap: 16px; flex-wrap: wrap }
+header { border-bottom: 1px solid var(--border) }
+footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); border-top: 1px solid var(--border); font-size: 13px }
+.group { display: flex; align-items: center; gap: 8px }
+.icon { zoom: .78 }
+.primary { color: white; background: var(--accent); border-color: var(--accent) }
+.primary:enabled:hover { background: #3934c7; color: white }
+main {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  padding: 32px;
+  background: radial-gradient(#dfe0ee .8px, transparent 1px) 0 0 / 16px 16px #f5f6fc;
+}
+section {
+  width: 420px;
+  max-width: 100%;
+  padding: 32px;
+  margin: auto;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: white;
+  text-align: center;
+}
+h2 { margin: 16px 0 8px; letter-spacing: -.6px }
+p { color: var(--muted); margin: 0; overflow-wrap: anywhere }
+section button { margin: 22px auto 0 }
+#image { position: relative; flex: none; margin: auto; background: white; box-shadow: 0 6px 24px #1e215421, 0 1px 3px #1e21541f; overflow: hidden }
+.output { flex-wrap: wrap }
+canvas { display: block; touch-action: none }
+.cropping { cursor: crosshair }
+#selection { pointer-events: none; position: absolute; box-shadow: 0 0 0 200vmax #14153680; outline: 2px solid white; border: 1px solid var(--accent) }
+#status { color: var(--accent) }
+@media (max-width: 640px) {
+  header, footer { padding: 10px; gap: 8px }
+  main { padding: 12px }
+  button, select { padding: 7px }
+  #actions { flex-wrap: wrap }
+}

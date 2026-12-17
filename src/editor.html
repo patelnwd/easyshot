@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyShot</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="editor.css">
+  <script type="module" src="editor.js"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icons/logo.svg" alt="">EasyShot</h1>
+    <div class="group" id="tools" hidden>
+      <button id="crop"><svg class="icon" aria-hidden="true"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg><span>Crop</span></button>
+      <button id="cancel" hidden>Cancel</button>
+      <button id="undo" disabled>Undo</button>
+    </div>
+    <div class="group" id="actions" hidden>
+      <button id="copy"><svg class="icon" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>Copy</button>
+      <select id="format" aria-label="Download format">
+        <option value="png">PNG</option>
+        <option value="jpeg">JPEG</option>
+        <option value="webp">WebP</option>
+        <option value="pdf">PDF</option>
+      </select>
+      <button id="save" class="primary"><svg class="icon" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</button>
+    </div>
+  </header>
+  <main>
+    <section id="message" role="status">
+      <img src="icons/logo.svg" alt="" width="52">
+      <h2 id="heading">Preparing capture…</h2>
+      <p id="detail">Keep the source tab active until your capture is ready.</p>
+      <button id="share" class="primary" hidden>Choose screen or window</button>
+      <button id="close" hidden>Close tab</button>
+    </section>
+    <div id="image" hidden>
+      <canvas></canvas>
+      <div id="selection" hidden></div>
+    </div>
+  </main>
+  <footer hidden>
+    <div class="group output">
+      <label for="resolution">Output</label>
+      <select id="resolution">
+        <option value="original">Full resolution</option>
+        <option value="hd">Full HD</option>
+      </select>
+      <span id="size"></span>
+    </div>
+    <span id="status" role="status"></span>
+    <button id="zoom">Actual size</button>
+  </footer>
+</body>
+</html>

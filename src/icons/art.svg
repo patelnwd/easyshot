@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#959bff"/><stop offset="1" stop-color="#ffe4da"/>
+  </linearGradient>
+  <g id="hills">
+   <path d="M0 0H90V48H0z" fill="url(#sky)"/>
+   <circle cx="63" cy="16" r="9" fill="#ffda85"/>
+   <path d="M0 39L19 17Q22 14 25 17L41 31L50 23Q53 20 56 23L90 42V48H0" fill="#7672ed"/>
+   <path d="M0 32Q22 27 39 36Q49 41 66 30T90 23V48H0" fill="#4642c6"/>
+   <path d="M0 40Q21 33 42 41T90 36V48H0" fill="#2e308d"/>
+  </g>
+  <g id="window">
+   <rect width="94" height="61" rx="6" fill="#fff"/>
+   <g fill="#8784e7"><circle cx="8" cy="6" r="1.4"/><circle cx="13" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/></g>
+   <use href="#hills" x="2" y="11"/>
+  </g>
+  <path id="cursor" d="M0 0L6 23L11 16L17 24L22 20L16 12L24 10Z" stroke="white" stroke-width="1.8" stroke-linejoin="round" fill="#24265e"/>
+ </defs>
+ <symbol id="visible" viewBox="0 0 144 88">
+  <use href="#window" x="25" y="14"/>
+  <path d="M19 27V12Q19 8 23 8H38 M106 8H121Q125 8 125 12V27 M125 61V76Q125 80 121 80H106 M38 80H23Q19 80 19 76V61" stroke="#5351db" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+ </symbol>
+ <symbol id="page" viewBox="0 0 144 88">
+  <rect x="34" y="4" width="64" height="80" rx="5" fill="white"/>
+  <g fill="#8784e7"><circle cx="41" cy="9" r="1.3"/><circle cx="46" cy="9" r="1.3"/><circle cx="51" cy="9" r="1.3"/></g>
+  <use href="#hills" transform="translate(36 14) scale(.6667 .68)"/>
+  <path d="M42 53H65" stroke="#716de1" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 61H89M42 67H89M42 73H73" stroke="#c9cafb" stroke-width="3" stroke-linecap="round"/>
+  <path d="M113 14V74M106 21L113 14L120 21M106 67L113 74L120 67" stroke="#5351db" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+ </symbol>
+ <symbol id="area" viewBox="0 0 144 88">
+  <use href="#window" x="25" y="14" opacity=".55"/>
+  <clipPath id="crop"><rect x="47" y="29" width="57" height="34"/></clipPath>
+  <g clip-path="url(#crop)"><use href="#window" x="25" y="14"/></g>
+  <rect x="47" y="29" width="57" height="34" fill="none" stroke="white" stroke-width="2" stroke-dasharray="4 2"/>
+  <path d="M44 26h6v6h-6z M101 26h6v6h-6z M44 60h6v6h-6z" fill="white" stroke="#5652cf"/>
+  <use href="#cursor" x="101" y="60"/>
+ </symbol>
+ <symbol id="element" viewBox="0 0 144 88">
+  <rect x="25" y="14" width="94" height="61" rx="6" fill="#fff"/>
+  <path d="M33 23h20M33 31h31M33 39h31M33 47h20M33 63h16" stroke="#c5c6f9" stroke-linecap="round" stroke-width="4"/>
+  <rect x="72" y="21" width="41" height="47" rx="4" stroke="#5952e6" stroke-width="2" fill="#eaeaff"/>
+  <use href="#hills" transform="translate(75 24) scale(.389 .57)"/>
+  <path d="M78 57h21M78 62h12" stroke="#9694f4" stroke-linecap="round" stroke-width="2.5"/>
+  <use href="#cursor" x="99" y="52"/>
+ </symbol>
+</svg>

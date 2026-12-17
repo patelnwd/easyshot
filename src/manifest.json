@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "EasyShot",
+  "version": "1.0.0",
+  "description": "Capture pages, selections, panels, screens, all tabs or URL lists. Crop, copy and save images or PDFs locally.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "quick": { "suggested_key": { "default": "Ctrl+Shift+Y" }, "description": "Quick save entire page" },
+    "page": { "suggested_key": { "default": "Alt+Shift+1" }, "description": "Capture entire page" },
+    "visible": { "suggested_key": { "default": "Alt+Shift+3" }, "description": "Capture visible part" },
+    "area": { "suggested_key": { "default": "Alt+Shift+4" }, "description": "Capture selection" }
+  },
+  "action": {
+    "default_title": "EasyShot",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

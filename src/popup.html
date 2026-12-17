@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EasyShot</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header>
+    <h1><img src="icons/logo.svg" alt="">EasyShot</h1>
+    <label title="Capture delay">
+      <svg class="icon" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 14V9M10 2h4M18 8l2-2"/></svg>
+      <select aria-label="Capture delay" id="delay">
+        <option value="0">No delay</option>
+        <option value="3">3 seconds</option>
+        <option value="5">5 seconds</option>
+        <option value="10">10 seconds</option>
+      </select>
+    </label>
+  </header>
+  <main aria-label="Capture options"></main>
+  <footer role="status">Screenshots stay on your device</footer>
+</body>
+</html>
