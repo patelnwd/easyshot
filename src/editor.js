@@ -1,7 +1,8 @@
 import { captureScreen, captureTab } from './capture.js'
 import { fitFullHD, fullHD, rectangle } from './geometry.js'
 import { api, defaults } from './actions.js'
-import { download, encode, pdf } from './export.js'
+import { encode, pdf } from './export.js'
+import { download } from './save.js'
 
 const settings = await api.storage.local.get(defaults)
 const $ = selector => document.querySelector(selector)
@@ -24,10 +25,10 @@ function progress(text) {
   $('#heading').textContent = text
 }
 
-function notice(text) {
+function notice(text, persistent = false) {
   clearTimeout(noticeTimeout)
   $('#status').textContent = text
-  noticeTimeout = setTimeout(() => { $('#status').textContent = '' }, 4000)
+  if (!persistent) noticeTimeout = setTimeout(() => { $('#status').textContent = '' }, 4000)
 }
 
 // Cropping always uses the original pixels, even after switching output sizes.
@@ -160,14 +161,21 @@ $('#copy').onclick = async () => {
 }
 
 $('#save').onclick = async () => {
+  let file
   try {
     const format = $('#format').value
     const output = outputCanvas()
     const { width, height } = output
     const blob = await encode(output, format === 'pdf' ? 'jpeg' : format)
-    download(format === 'pdf' ? pdf([{ width, height, blob }]) : blob)
+    file = format === 'pdf' ? pdf([{ width, height, blob }]) : blob
   } catch {
-    notice('Could not save this image. Try a smaller crop.')
+    return notice('Could not encode this image. Try a smaller crop.')
+  }
+  try {
+    const message = await download(file, api)
+    notice(message ?? '')
+  } catch (error) {
+    notice(error.message, true)
   }
 }
 

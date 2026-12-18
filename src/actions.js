@@ -1,5 +1,7 @@
 export const api = globalThis.browser ?? chrome
-export const defaults = { delay: '0', format: 'png', resolution: 'auto' }
+export const defaults = {
+  delay: '0', format: 'png', resolution: 'auto', saveLocation: 'default', subfolder: ''
+}
 export const batchAccess = { origins: ['<all_urls>'] }
 
 // Only a temporary grant belongs to a batch. Preserve access the user had

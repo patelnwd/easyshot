@@ -98,12 +98,3 @@ export function encode(canvas, format) {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Encoding failed')), 'image/' + format, 1)
   })
 }
-
-export function download(blob) {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  const timestamp = new Date().toISOString().slice(0, 19).replaceAll(':', '-')
-  link.download = 'EasyShot-' + timestamp + '.' + blob.type.split('/')[1]
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000)
-}

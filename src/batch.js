@@ -1,6 +1,7 @@
 import { api, batchAccess, defaults, releaseBatch } from './actions.js'
 import { captureTab } from './capture.js'
-import { download, encode, pdf, zip } from './export.js'
+import { encode, pdf, zip } from './export.js'
+import { download } from './save.js'
 import { parseList, webAddress } from './urls.js'
 
 const $ = selector => document.querySelector(selector)
@@ -154,4 +155,11 @@ $('form').onsubmit = async event => {
   }
 }
 $('#stop').onclick = () => controller?.abort()
-$('#download').onclick = () => download(result)
+$('#download').onclick = async () => {
+  try {
+    const message = await download(result, api)
+    report(message || 'Download started')
+  } catch (error) {
+    report(error.message)
+  }
+}

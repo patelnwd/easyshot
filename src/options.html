@@ -13,7 +13,7 @@
     <header><h1><img src="icons/logo.svg" alt="">EasyShot</h1></header>
     <section>
       <h2>Capture options</h2>
-      <p>Quick save downloads the entire page using these settings. The toolbar timer overrides the delay for one capture.</p>
+      <p>The toolbar timer overrides the delay for one capture.</p>
       <form>
         <label>Delay
           <select name="delay">
@@ -34,6 +34,27 @@
             <option value="hd">Full HD (1920 × 1080)</option>
           </select>
         </label>
+        <fieldset id="destination">
+          <legend>Save location</legend>
+          <p>Applies to quick saves, preview downloads and batch exports.</p>
+          <label>Save to
+            <select name="saveLocation" aria-describedby="saveHint">
+              <option value="default">Browser default</option>
+              <option value="directory">Folder on this device</option>
+              <option value="subfolder">Subfolder in Downloads</option>
+              <option value="ask">Ask where to save each time</option>
+            </select>
+          </label>
+          <div class="row" id="directory" hidden>
+            <span id="folderName"></span>
+            <button type="button" id="choose">Choose folder…</button>
+          </div>
+          <label id="subfolder" hidden>Downloads /
+            <input name="subfolder" type="text" placeholder="EasyShot/Work" autocomplete="off"
+              aria-describedby="saveHint" disabled required>
+          </label>
+          <p id="saveHint"></p>
+        </fieldset>
         <div class="buttons">
           <button type="submit" class="primary">Save options</button>
           <button type="reset">Reset defaults</button>

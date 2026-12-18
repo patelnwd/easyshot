@@ -18,7 +18,7 @@ select `dist/firefox/manifest.json`. This installation lasts until Firefox resta
 
 Click the toolbar icon or right-click a webpage and choose **EasyShot**.
 The toolbar timer overrides the saved delay for one capture. Choose **Options**
-to save a default delay, download format and output size.
+to save a default delay, download format, output size and save location.
 
 | Action | Suggested shortcut |
 | --- | --- |
@@ -27,7 +27,7 @@ to save a default delay, download format and output size.
 | Capture visible part | Alt+Shift+3 |
 | Capture selection | Alt+Shift+4 |
 
-Quick save downloads a copy immediately and keeps the preview open. The other
+Quick save starts saving immediately and keeps the preview open. The other
 actions open a preview for editing. Check **Options** for the shortcuts your
 browser assigned. If another extension already uses a key, reassign it in the
 browser's extension shortcuts settings.
@@ -50,6 +50,26 @@ capture. EasyShot restores the starting scroll position when it finishes.
 In the preview, use **Actual size** to inspect detail. Choose **Crop**, drag a
 rectangle, then **Apply crop**. **Undo** reverses the last crop. Copy the result
 as PNG or download it as PNG, JPEG, WebP or PDF. Save before closing or reloading the preview.
+
+### Choose where to save screenshots
+
+Open **EasyShot → Options → Save location**. Choose a destination and click
+**Save options**. It applies to quick saves, downloads from open previews,
+and batch ZIP and PDF exports. Copying to the clipboard does not save a file.
+
+- **Browser default** uses your existing download settings.
+- **Folder on this device** is available when the browser supports a folder
+  picker. Click **Choose folder**, select a folder and allow write access.
+  EasyShot remembers the folder locally. If access expires, select the folder
+  again in Options and retry from the preview.
+- **Subfolder in Downloads** saves under your browser's download directory.
+  Enter a relative path such as `EasyShot/Work`.
+- **Ask where to save each time** opens a Save As dialog for each file,
+  including quick saves. Cancelling leaves the preview available.
+
+The last two choices request optional downloads permission. Switching back to
+the browser default or a device folder releases that permission. **Reset defaults**
+forgets the selected folder and resets all capture options. Existing files stay in place.
 
 ### Capture multiple pages
 

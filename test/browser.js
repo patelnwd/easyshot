@@ -214,6 +214,70 @@ try {
   assert.ok(saved.suggestedFilename().endsWith('.pdf'))
   assert.equal(await saved.failure(), null)
   console.log('Options, shortcut list and quick PDF passed')
+
+  const location = await open('options')
+  const mode = location.locator('[name=saveLocation]')
+  const submit = location.locator('button[type=submit]')
+  const status = location.locator('form [role=status]')
+  await location.waitForFunction(() => document.querySelector('[name=format]').value === 'pdf')
+  assert.equal(await mode.inputValue(), 'default')
+  await mode.selectOption('subfolder')
+  await location.locator('[name=subfolder]').fill('../invalid')
+  await submit.click()
+  assert.match(await status.textContent(), /relative folder/)
+  await location.locator('[name=subfolder]').fill('EasyShot/Work')
+  await location.screenshot({ path: 'dist/options.png', fullPage: true })
+  await location.evaluate(() => { chrome.permissions.request = async () => false })
+  await submit.click()
+  assert.match(await status.textContent(), /declined/)
+  assert.equal(await location.evaluate(async () => (await chrome.storage.local.get('saveLocation')).saveLocation), 'default')
+  await location.evaluate(() => {
+    chrome.permissions.request = async request => request.permissions.join() === 'downloads'
+  })
+  await submit.click()
+  await location.getByText('Options saved').waitFor()
+  await location.reload()
+  await location.locator('[name=subfolder]').waitFor()
+  assert.equal(await mode.inputValue(), 'subfolder')
+  assert.equal(await location.locator('[name=subfolder]').inputValue(), 'EasyShot/Work')
+
+  // Replace only the native picker. Write real files in this test profile's private filesystem.
+  await mode.selectOption('directory')
+  await location.evaluate(() => {
+    window.showDirectoryPicker = async () => {
+      const root = await navigator.storage.getDirectory()
+      return root.getDirectoryHandle('Shots', { create: true })
+    }
+  })
+  await location.locator('#choose').click()
+  await location.getByText('Shots', { exact: true }).waitFor()
+  await submit.click()
+  await location.getByText('Options saved').waitFor()
+  await location.reload()
+  await location.getByText('Shots', { exact: true }).waitFor()
+  assert.equal(await mode.inputValue(), 'directory')
+  await quick.bringToFront()
+  await quick.locator('#save').click()
+  await quick.waitForFunction(() => document.querySelector('#status').textContent, null, { timeout: 15000 })
+  assert.equal(await quick.locator('#status').textContent(), 'Saved to Shots')
+  const result = await quick.evaluate(async () => {
+    const root = await navigator.storage.getDirectory()
+    const folder = await root.getDirectoryHandle('Shots')
+    const files = []
+    for await (const file of folder.values()) {
+      files.push([file.name, await (await file.getFile()).slice(0, 8).text()])
+    }
+    return files
+  })
+  assert.equal(result.length, 1)
+  assert.match(result[0][0], /^EasyShot-.*\.pdf$/)
+  assert.equal(result[0][1], '%PDF-1.4')
+  await location.bringToFront()
+  await location.locator('button[type=reset]').click()
+  await location.getByText('Options saved').waitFor()
+  assert.equal(await mode.inputValue(), 'default')
+  assert.equal(await location.evaluate(async () => (await import('./save.js')).savedDirectory()), undefined)
+  console.log('Save location validation, permission denial, folder persistence, write and reset passed')
 } finally {
   await context.close()
   server.close()
