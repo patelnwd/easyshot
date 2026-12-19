@@ -1,12 +1,15 @@
 import { captureScreen, captureTab } from './capture.js'
 import { fitFullHD, fullHD, rectangle } from './geometry.js'
-import { api, defaults } from './actions.js'
-import { download, encode, pdf } from './export.js'
+import { api, defaults, setupPdfLayout } from './actions.js'
+import { encode, pdf, pdfPages } from './export.js'
+import { download } from './save.js'
 
 const settings = await api.storage.local.get(defaults)
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
 const resolution = $('#resolution')
+const zoom = $('#zoom')
+const pdfLayout = $('#pdfLayout')
 const params = new URLSearchParams(location.hash.slice(1))
 const options = {
   mode: params.get('mode'),
@@ -16,7 +19,7 @@ const options = {
 const self = await api.tabs.getCurrent()
 const screenMode = options.mode === 'screen'
 const history = []
-let original, bounds, anchor, selection, actualSize = false
+let original, bounds, anchor, selection
 let noticeTimeout
 
 function progress(text) {
@@ -24,10 +27,10 @@ function progress(text) {
   $('#heading').textContent = text
 }
 
-function notice(text) {
+function notice(text, persistent = false) {
   clearTimeout(noticeTimeout)
   $('#status').textContent = text
-  noticeTimeout = setTimeout(() => { $('#status').textContent = '' }, 4000)
+  if (!persistent) noticeTimeout = setTimeout(() => { $('#status').textContent = '' }, 4000)
 }
 
 // Cropping always uses the original pixels, even after switching output sizes.
@@ -43,8 +46,9 @@ function fit() {
   const main = $('main')
   const margin = parseFloat(getComputedStyle(main).padding) * 2
   const { width, height, content } = frame()
-  const scale = actualSize ? 1 : Math.min(1, (main.clientWidth - margin) / width,
-    (main.clientHeight - margin) / height)
+  const fitWidth = Math.min(1, (main.clientWidth - margin) / width)
+  const scale = zoom.value === 'actual' ? 1 : zoom.value === 'width' ? fitWidth
+    : Math.min(fitWidth, (main.clientHeight - margin) / height)
   $('#image').style.width = width * scale + 'px'
   $('#image').style.height = height * scale + 'px'
   canvas.style.marginLeft = content.x * scale + 'px'
@@ -52,13 +56,13 @@ function fit() {
   canvas.style.width = content.width * scale + 'px'
   canvas.style.height = content.height * scale + 'px'
   $('#size').textContent = width + ' × ' + height + ' px'
-  $('#zoom').textContent = actualSize ? 'Fit to view' : 'Actual size'
+  const outputScale = Math.min(width / canvas.width, height / canvas.height)
+  if (outputScale < 1) $('#size').textContent += ' · Reduced to ' + Math.round(100 * outputScale) + '%'
 }
 
 resolution.onchange = fit
 
-$('#zoom').onclick = () => {
-  actualSize = !actualSize
+zoom.onchange = () => {
   fit()
   drawSelection()
 }
@@ -82,6 +86,7 @@ function cropping(enabled) {
   $('#cancel').hidden = !enabled
   $('#undo').disabled = enabled || !history.length
   resolution.disabled = enabled
+  pdfLayout.disabled = enabled
   for (const action of $('#actions').children) action.disabled = enabled
   clearTimeout(noticeTimeout)
   $('#status').textContent = enabled ? 'Drag on the image to select an area. Esc cancels.' : ''
@@ -105,7 +110,7 @@ $('#crop').onclick = async () => {
 $('#undo').onclick = () => render(history.pop())
 $('#cancel').onclick = () => cropping(false)
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape') cropping(false)
+  if (event.key === 'Escape' && canvas.classList.contains('cropping')) cropping(false)
 })
 
 function point(event) {
@@ -160,14 +165,24 @@ $('#copy').onclick = async () => {
 }
 
 $('#save').onclick = async () => {
+  let file
+  // PDF encoding reads the canvas in strips. Keep it stable until the last strip.
+  $('#crop').disabled = $('#undo').disabled = $('#save').disabled = true
   try {
     const format = $('#format').value
     const output = outputCanvas()
-    const { width, height } = output
-    const blob = await encode(output, format === 'pdf' ? 'jpeg' : format)
-    download(format === 'pdf' ? pdf([{ width, height, blob }]) : blob)
+    file = format === 'pdf' ? pdf(await pdfPages(output, pdfLayout.value)) : await encode(output, format)
   } catch {
-    notice('Could not save this image. Try a smaller crop.')
+    return notice('Could not encode this image. Try a smaller crop.')
+  } finally {
+    $('#crop').disabled = $('#save').disabled = false
+    $('#undo').disabled = !history.length
+  }
+  try {
+    const message = await download(file, api)
+    notice(message ?? '')
+  } catch (error) {
+    notice(error.message, true)
   }
 }
 
@@ -180,11 +195,11 @@ async function run() {
     for (const el of document.querySelectorAll('#tools, #actions, #image, footer')) el.hidden = false
     bounds = { x: 0, y: 0, width: canvas.width, height: canvas.height }
     $('#format').value = settings.format
-    if (settings.resolution !== 'auto') {
-      resolution.value = settings.resolution
-    } else if ((screenMode || options.mode === 'visible') && canvas.width <= fullHD.width && canvas.height <= fullHD.height) {
-      resolution.value = 'hd'
-    }
+    setupPdfLayout(pdfLayout, settings.pdfLayout, $('#format'))
+    // Never silently shrink a long page, including quick saves with a saved HD preference.
+    const fitsHD = canvas.width <= fullHD.width && canvas.height <= fullHD.height
+    resolution.value = settings.resolution === 'hd' && fitsHD ? 'hd' : 'original'
+    zoom.value = canvas.height > canvas.width && resolution.value === 'original' ? 'width' : 'fit'
     fit()
     new ResizeObserver(() => { fit(); drawSelection() }).observe($('main'))
   } catch (error) {

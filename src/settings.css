@@ -15,6 +15,15 @@ select { min-width: 156px }
 textarea { width: 100%; border: 1px solid #c9cde0; border-radius: 9px; padding: 12px; resize: vertical; color: inherit; font: inherit }
 kbd { padding: 4px 8px; border-radius: 6px; color: var(--muted); background: #f2f3fa; font: 13px system-ui }
 fieldset { padding: 0; border: none; margin: 0; min-width: 0 }
+#destination { margin-top: 26px }
+#destination legend { padding: 0; font-size: 16px; font-weight: 700 }
+#destination select { max-width: 100% }
+#subfolder input {
+  flex: 1; min-width: 140px; padding: 9px 12px; font: inherit; color: inherit;
+  border: 1px solid #c9cde0; border-radius: 9px;
+}
+#folderName { overflow-wrap: anywhere; min-width: 0 }
+#saveHint { font-size: 13px; margin-bottom: 20px }
 .primary { background: var(--accent); color: white; border-color: var(--accent) }
 .primary:enabled:hover { background: #3934c7; color: white }
 [role=status] { color: var(--accent); overflow-wrap: anywhere }

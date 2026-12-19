@@ -18,7 +18,7 @@ select `dist/firefox/manifest.json`. This installation lasts until Firefox resta
 
 Click the toolbar icon or right-click a webpage and choose **EasyShot**.
 The toolbar timer overrides the saved delay for one capture. Choose **Options**
-to save a default delay, download format and output size.
+to save a default delay, download format, output size and save location.
 
 | Action | Suggested shortcut |
 | --- | --- |
@@ -27,7 +27,7 @@ to save a default delay, download format and output size.
 | Capture visible part | Alt+Shift+3 |
 | Capture selection | Alt+Shift+4 |
 
-Quick save downloads a copy immediately and keeps the preview open. The other
+Quick save starts saving immediately and keeps the preview open. The other
 actions open a preview for editing. Check **Options** for the shortcuts your
 browser assigned. If another extension already uses a key, reassign it in the
 browser's extension shortcuts settings.
@@ -47,9 +47,31 @@ Keep the source tab active and still while EasyShot scrolls. The preview tab sho
 progress in its title. Press **Esc** on the page to cancel a selection or scrolling
 capture. EasyShot restores the starting scroll position when it finishes.
 
-In the preview, use **Actual size** to inspect detail. Choose **Crop**, drag a
+Tall screenshots open at **Fit to width** so you can scroll through the text.
+Use **Fit to view** for an overview or **Actual size** to inspect detail.
+These preview controls leave the saved image unchanged. Choose **Crop**, drag a
 rectangle, then **Apply crop**. **Undo** reverses the last crop. Copy the result
 as PNG or download it as PNG, JPEG, WebP or PDF. Save before closing or reloading the preview.
+
+### Choose where to save screenshots
+
+Open **EasyShot → Options → Save location**. Choose a destination and click
+**Save options**. It applies to quick saves, downloads from open previews,
+and batch ZIP and PDF exports. Copying to the clipboard does not save a file.
+
+- **Browser default** uses your existing download settings.
+- **Folder on this device** is available when the browser supports a folder
+  picker. Click **Choose folder**, select a folder and allow write access.
+  EasyShot remembers the folder locally. If access expires, select the folder
+  again in Options and retry from the preview.
+- **Subfolder in Downloads** saves under your browser's download directory.
+  Enter a relative path such as `EasyShot/Work`.
+- **Ask where to save each time** opens a Save As dialog for each file,
+  including quick saves. Cancelling leaves the preview available.
+
+The last two choices request optional downloads permission. Switching back to
+the browser default or a device folder releases that permission. **Reset defaults**
+forgets the selected folder and resets all capture options. Existing files stay in place.
 
 ### Capture multiple pages
 
@@ -58,25 +80,43 @@ as PNG or download it as PNG, JPEG, WebP or PDF. Save before closing or reloadin
    addresses, one per line. EasyShot visits each URL in a temporary tab using your
    current browser session, so only enter addresses you trust.
 2. Select a ZIP of numbered PNG, JPEG or WebP files, or a combined PDF.
-   The PDF contains one image per page. Batch captures use full resolution.
+   Batch captures use full resolution. For PDF, the selected layout applies to
+   each capture in tab order.
 3. Choose **Start capture** and approve the site access prompt. EasyShot
    activates one tab at a time. Leave the window alone until it finishes.
 4. Choose **Download** on the batch page. Check the list for skipped or failed
    pages. Switching tabs or pressing **Esc** during scrolling stops the batch.
    You can download the completed pages from the batch tab.
 
-### Full HD screenshots
+### Text quality and output size
+
+**Full resolution** is the default. PNG and PDF preserve the captured pixels
+without JPEG compression, including quick saves and batch downloads. Chrome and
+Edge use the tab's captured pixel dimensions. Firefox requests at least two
+rendered pixels per CSS pixel when the capture budget allows. Full-page
+captures wait up to two seconds for loading fonts before measuring the page.
+
+Choose **PDF layout** in Options for quick saves. You can also change the layout
+in the preview or batch window after selecting PDF.
+
+- **Auto** splits captures taller than twice their width onto A4 sheets when
+  they exceed one sheet. Other captures stay on one continuous page.
+- **Continuous** keeps each capture on a single page at its original proportions.
+- **A4** and **US Letter** always use the chosen paper size with quarter-inch margins.
+
+Smart breaks look just above each sheet boundary for a gap between lines of text.
+Dense images and multi-column layouts can still break across pages. Every captured
+row is included once. Text remains part of the image.
 
 Choose **Output → Full HD** in the preview for a **1920 × 1080** copy or download.
 EasyShot fits the entire image inside the frame and previews white margins where
 needed. Choose **Full resolution** for the captured dimensions without margins.
 Switching between options keeps the original pixels available for cropping.
 
-Visible tab and screen captures default to Full HD when they fit inside that
-frame. Larger images, full pages, panels and selections default to full resolution.
-Firefox requests extra rendering detail on smaller displays when the image fits
-the capture limits. For the sharpest text, use PNG. Enlarging an existing image
-cannot recover detail missing from the source.
+In Options, **Full HD when it fits** only applies when the capture fits inside
+1920 × 1080. Larger captures keep their full resolution even on quick saves.
+Selecting Full HD manually in the preview can shrink small text on long pages.
+The output size shows the reduction before you save.
 
 ## Privacy and limitations
 
@@ -123,8 +163,14 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-Edit files under `src/`. Builds go to `dist/chrome` and `dist/firefox`. Reload
-the extension after making changes. Rebuild first if you loaded it from `dist/`.
+Edit files under `src/`. Both builds use esbuild to bundle JavaScript modules,
+share common code across extension pages, shorten local names and minify JavaScript
+and CSS. The browser builds omit source maps. Minification reduces download size
+and still allows users to inspect the extension.
+
+Load `dist/chrome` or `dist/firefox` to test the optimized extension. Rebuild
+and reload after editing. The build replaces both generated directories.
+For debugging in Chrome or Edge, load `src/` directly.
 
 ### Test and package
 
@@ -138,7 +184,22 @@ pnpm run package
 The browser test uses a temporary Chromium profile and a local test page. It
 checks capture pixels, scroll restoration, selection, editing, export, menus,
 settings, URL validation, quick save and cancellation. A synthetic video stream exercises the display workflow without
-capturing the desktop. Packaging writes unsigned ZIPs to `releases/`.
+capturing the desktop. Packaging writes unsigned Chrome and Firefox ZIPs to
+`releases/` and a separate `easyshot-source-<version>.zip` for Firefox review.
+Only the browser ZIPs are intended for installation.
+
+### Reproduce the Firefox build
+
+Extract the source ZIP into an empty folder. From that folder, use Node.js 24
+and pnpm 12.3.4 on Linux to run the following commands.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm run build
+```
+
+Compare the files in `dist/firefox/` with the extracted Firefox ZIP. Building
+does not require Playwright browsers or the system `zip` command.
 
 Before opening a pull request, run the tests relevant to your change and
 describe what you verified. If you change dependencies, use pnpm and include

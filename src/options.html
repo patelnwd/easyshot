@@ -13,7 +13,7 @@
     <header><h1><img src="icons/logo.svg" alt="">EasyShot</h1></header>
     <section>
       <h2>Capture options</h2>
-      <p>Quick save downloads the entire page using these settings. The toolbar timer overrides the delay for one capture.</p>
+      <p>The toolbar timer overrides the delay for one capture.</p>
       <form>
         <label>Delay
           <select name="delay">
@@ -28,12 +28,39 @@
           </select>
         </label>
         <label>Single capture size
-          <select name="resolution">
-            <option value="auto">Automatic</option>
+          <select name="resolution" aria-describedby="resolutionHint">
             <option value="original">Full resolution</option>
-            <option value="hd">Full HD (1920 × 1080)</option>
+            <option value="hd">Full HD when it fits</option>
           </select>
         </label>
+        <p id="resolutionHint">Full resolution keeps text sharp. Captures larger than 1920 × 1080
+          stay at full resolution unless you resize them in the preview.</p>
+        <label>PDF layout
+          <select name="pdfLayout" aria-describedby="pdfHint"></select>
+        </label>
+        <p id="pdfHint">Auto splits long captures onto A4 pages. Smart breaks look for gaps
+          between lines of text. Choose Continuous to keep each capture on one page.</p>
+        <fieldset id="destination">
+          <legend>Save location</legend>
+          <p>Applies to quick saves, preview downloads and batch exports.</p>
+          <label>Save to
+            <select name="saveLocation" aria-describedby="saveHint">
+              <option value="default">Browser default</option>
+              <option value="directory">Folder on this device</option>
+              <option value="subfolder">Subfolder in Downloads</option>
+              <option value="ask">Ask where to save each time</option>
+            </select>
+          </label>
+          <div class="row" id="directory" hidden>
+            <span id="folderName"></span>
+            <button type="button" id="choose">Choose folder…</button>
+          </div>
+          <label id="subfolder" hidden>Downloads /
+            <input name="subfolder" type="text" placeholder="EasyShot/Work" autocomplete="off"
+              aria-describedby="saveHint" disabled required>
+          </label>
+          <p id="saveHint"></p>
+        </fieldset>
         <div class="buttons">
           <button type="submit" class="primary">Save options</button>
           <button type="reset">Reset defaults</button>

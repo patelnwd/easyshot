@@ -11,10 +11,12 @@ test('Full HD centers the whole image without stretching or losing thin selectio
 
 test('Firefox requests higher resolution only within the image budget', () => {
   const layout = { innerWidth: 1280, innerHeight: 720, ratio: 1, width: 1280, height: 3000 }
-  assert.equal(captureBoost(layout), 1.5)
+  assert.equal(captureBoost(layout), 2)
   assert.equal(captureBoost({ ...layout, ratio: 2 }), 1)
   assert.equal(captureBoost({ ...layout, height: 30000 }), 1)
-  assert.equal(captureBoost({ ...layout, width: 6000, height: 6000 }), 1)
+  assert.equal(captureBoost({ ...layout, width: 6000, height: 6000 }), 1.25)
+  assert.equal(captureBoost({ ...layout, height: 18000 }), 1.5)
+  assert.equal(captureBoost({ ...layout, ratio: 3 }), 1)
 })
 
 test('crop normalizes any drag direction', () => {

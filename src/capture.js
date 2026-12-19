@@ -127,11 +127,14 @@ export async function captureTab(canvas, { source, mode, delay, signal, expected
           context = resize(canvas, Math.round(layout.width * scaleX), Math.round(layout.height * scaleY))
         }
         // Final scrolls can overlap the previous viewport. Copy only the new strip.
-        const src = pixels({
-          ...tile, x: layout.x + tile.x - position.left, y: layout.y + tile.y - position.top
-        }, scaleX, scaleY)
         const dst = pixels(tile, scaleX, scaleY)
-        context.drawImage(image, src.x, src.y, src.width, src.height, dst.x, dst.y, dst.width, dst.height)
+        // Rounding both rectangles independently at fractional zoom can stretch
+        // an entire strip by one pixel. Copy the exact destination pixel count.
+        const x = Math.round((layout.x + tile.x - position.left) * scaleX)
+        const y = Math.round((layout.y + tile.y - position.top) * scaleY)
+        const left = Math.max(0, Math.min(x, image.width - dst.width))
+        const top = Math.max(0, Math.min(y, image.height - dst.height))
+        context.drawImage(image, left, top, dst.width, dst.height, dst.x, dst.y, dst.width, dst.height)
       } finally {
         image.close()
       }

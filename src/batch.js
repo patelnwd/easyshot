@@ -1,6 +1,7 @@
-import { api, batchAccess, defaults, releaseBatch } from './actions.js'
+import { api, batchAccess, defaults, releaseBatch, setupPdfLayout } from './actions.js'
 import { captureTab } from './capture.js'
-import { download, encode, pdf, zip } from './export.js'
+import { encode, pdf, pdfPages, zip } from './export.js'
+import { download } from './save.js'
 import { parseList, webAddress } from './urls.js'
 
 const $ = selector => document.querySelector(selector)
@@ -27,6 +28,7 @@ if (fromList) {
 }
 $('#output').value = mode === 'pdf' ? 'pdf' : mode === 'images' && settings.format === 'pdf' ? 'png' : settings.format
 $('#delay').value = params.get('delay') ?? settings.delay
+setupPdfLayout($('#pdfLayout'), settings.pdfLayout, $('#output'))
 
 function report(message) {
   status.textContent = message
@@ -74,10 +76,14 @@ async function capturePages(targets, signal) {
       const tab = await waitForPage(temporary?.id ?? target.id, signal)
       const source = tab.id
       await captureTab(canvas, { source, mode: 'page', delay, signal, expectedUrl: tab.url }, update)
-      const { width, height } = canvas
-      const blob = await encode(canvas, format === 'pdf' ? 'jpeg' : format)
-      images.push({ width, height, blob })
-      row.textContent = label + ' · ' + (format === 'pdf' ? 'Page ' : 'Image ') + images.length
+      if (format === 'pdf') {
+        const pages = await pdfPages(canvas, $('#pdfLayout').value)
+        images.push(pages)
+        row.textContent = label + ' · ' + pages.length + (pages.length === 1 ? ' PDF page' : ' PDF pages')
+      } else {
+        images.push({ blob: await encode(canvas, format) })
+        row.textContent = label + ' · Image ' + images.length
+      }
     } catch (error) {
       if (error.name === 'AbortError' || signal.aborted) {
         stopped = true
@@ -101,7 +107,7 @@ async function capturePages(targets, signal) {
   const summary = (stopped ? 'Stopped. ' : '') + images.length + ' of ' + targets.length + ' pages captured.'
   if (images.length) {
     report('Preparing download…')
-    result = format === 'pdf' ? pdf(images) : await zip(images)
+    result = format === 'pdf' ? pdf(images.flat()) : await zip(images)
     $('#download').hidden = false
   }
   report(summary)
@@ -154,4 +160,11 @@ $('form').onsubmit = async event => {
   }
 }
 $('#stop').onclick = () => controller?.abort()
-$('#download').onclick = () => download(result)
+$('#download').onclick = async () => {
+  try {
+    const message = await download(result, api)
+    report(message || 'Download started')
+  } catch (error) {
+    report(error.message)
+  }
+}
