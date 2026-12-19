@@ -33,11 +33,14 @@ function fitsCanvas(width, height) {
 // Request more detail from Firefox's renderer. Bound both the temporary
 // viewport and the stitched image so enhancement cannot break a long page.
 export function captureBoost({ innerWidth, innerHeight, ratio, width, height }) {
-  const factor = Math.min(3, Math.max(1, fullHD.width / (innerWidth * ratio), fullHD.height / (innerHeight * ratio)))
-  const scale = ratio * factor
-  if (!fitsCanvas(Math.ceil(innerWidth * scale), Math.ceil(innerHeight * scale)) ||
-      !fitsCanvas(Math.ceil(width * scale), Math.ceil(height * scale))) return 1
-  return factor
+  // Aim for two rendered pixels per CSS pixel. Fall back in steps on long pages.
+  const target = Math.min(3 * ratio, Math.max(2, fullHD.width / innerWidth, fullHD.height / innerHeight))
+  for (const scale of [target, 2, 1.75, 1.5, 1.25]) {
+    if (scale <= ratio || scale > target) continue
+    if (fitsCanvas(Math.ceil(innerWidth * scale), Math.ceil(innerHeight * scale)) &&
+        fitsCanvas(Math.ceil(width * scale), Math.ceil(height * scale))) return scale / ratio
+  }
+  return 1
 }
 
 export function checkSize(width, height) {

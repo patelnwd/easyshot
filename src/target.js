@@ -140,7 +140,12 @@ export async function prepare(mode, id) {
   }
 
   const fixed = []
-  function start() {
+  async function start() {
+    // Measure and stitch with the same fonts. A stalled font must not block capture.
+    if (document.fonts.status === 'loading') {
+      await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 2000))])
+      if (signal.aborted) return { cancelled: true }
+    }
     const scrolling = mode === 'page' || mode === 'panel'
     if (!scrolling) return { ...viewport(), ...selection }
     const target = panel ?? root

@@ -16,6 +16,7 @@
     "package": "node scripts/build.js --zip"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "playwright-core": "1.61.0"
   }
 }

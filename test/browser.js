@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
+import { inflateSync } from 'node:zlib'
 
 const fixture = `<!doctype html>
 <style>
@@ -13,10 +14,12 @@ header { position:fixed; background:black; width:100%; height:40px; }
 article { position:absolute; left:40px; top:255px; width:120px; height:80px; background:yellow }
 section { position:absolute; left:270px; top:255px; width:200px; height:200px; overflow:auto }
 div { height:460px; background:linear-gradient(cyan 0 300px, magenta 300px) }
+p { position:absolute; left:180px; top:592px; background:white; font:11px/16px sans-serif; color:#163c81 }
 </style>
-<header></header><article></article><section><div></div></section>`
+<header></header><article></article><section><div></div></section>
+<p>EasyShot · Small text across a scroll boundary 0123456789</p>`
 const server = createServer((req, res) => {
-  res.writeHead(200, { 'Content-Type': 'text/html' })
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
   res.end(fixture)
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -84,7 +87,11 @@ try {
   const initialStyles = await pageStyles()
   const red = [255, 0, 0], green = [0, 255, 0], blue = [0, 0, 255], yellow = [255, 255, 0]
   const visible = await verify('visible', [800, 600], [[45, 115, yellow], [0, 590, green]])
-  assert.equal(await visible.locator('#size').textContent(), '1920 × 1080 px')
+  const textPixels = (editor, y) => editor.locator('canvas').evaluate((canvas, y) =>
+    Array.from(canvas.getContext('2d').getImageData(180, y, 290, 16).data), y)
+  const originalText = await textPixels(visible, 592 - 150)
+  assert.ok(originalText.includes(22), 'Small blue text was rendered')
+  assert.equal(await visible.locator('#size').textContent(), '800 × 600 px')
   await visible.screenshot({ path: 'dist/editor.png' })
   await visible.locator('#crop').click()
   const rect = await visible.locator('canvas').boundingBox()
@@ -100,7 +107,7 @@ try {
   await visible.locator('#resolution').selectOption('hd')
   for (const format of ['png', 'jpeg', 'webp']) {
     await visible.locator('#format').selectOption(format)
-    const event = visible.waitForEvent('download')
+    const event = visible.waitForEvent('download', { timeout: 15000 })
     await visible.locator('#save').click()
     const file = await event
     assert.ok(file.suggestedFilename().endsWith('.' + format))
@@ -126,11 +133,47 @@ try {
   await visible.waitForFunction(() => document.querySelector('#status').textContent)
   assert.equal(await visible.locator('#status').textContent(), 'Copied to clipboard')
   console.log('Crop, undo, download and copy passed')
+  await visible.evaluate(() => chrome.storage.local.set({ resolution: 'hd' }))
   await visible.close()
   const full = await verify('page', [950, 1430], [
     [20, 0, [0, 0, 0]], [949, 499, red], [1, 500, green], [1, 600, green],
     [949, 999, green], [1, 1000, blue], [949, 1429, blue]
   ])
+  assert.equal(await full.locator('#resolution').inputValue(), 'original')
+  assert.deepEqual(await textPixels(full, 592), originalText, 'Stitching preserves text across the seam')
+  assert.equal(await full.locator('#zoom').inputValue(), 'width')
+  await full.locator('#resolution').selectOption('hd')
+  assert.match(await full.locator('#size').textContent(), /Reduced to 76%/)
+  await full.locator('#resolution').selectOption('original')
+  await full.locator('#zoom').selectOption('fit')
+  const files = {}
+  for (const format of ['png', 'pdf']) {
+    await full.locator('#format').selectOption(format)
+    const event = full.waitForEvent('download')
+    await full.locator('#save').click()
+    files[format] = await readFile(await (await event).path())
+  }
+  // Compare every RGB sample, including small text, across multiple PDF strips.
+  const expected = await full.locator('canvas').evaluate(async (canvas, png) => {
+    async function digest(surface) {
+      const { data } = surface.getContext('2d').getImageData(0, 0, surface.width, surface.height)
+      const rgb = data.filter((_, i) => i % 4 !== 3)
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', rgb)))
+    }
+    const bitmap = await createImageBitmap(await (await fetch(png)).blob())
+    const decoded = new OffscreenCanvas(bitmap.width, bitmap.height)
+    decoded.getContext('2d').drawImage(bitmap, 0, 0)
+    return [[bitmap.width, bitmap.height], await digest(canvas), await digest(decoded)]
+  }, 'data:image/png;base64,' + files.png.toString('base64'))
+  assert.deepEqual(expected[0], [950, 1430])
+  assert.deepEqual(expected[1], expected[2], 'PNG matches capture')
+  const image = files.pdf.toString('latin1').match(/\/Width 950 \/Height 1430\s+\/ColorSpace \/DeviceRGB \/BitsPerComponent 8 \/Filter \/FlateDecode \/Length (\d+) >>\nstream\n/)
+  assert.ok(image)
+  const start = image.index + image[0].length
+  const rgb = inflateSync(files.pdf.subarray(start, start + Number(image[1])))
+  assert.deepEqual([...createHash('sha256').update(rgb).digest()], expected[1], 'PDF matches capture')
+  console.log('Full-resolution PNG and PDF pixels match the original capture')
+  await full.evaluate(() => chrome.storage.local.set({ resolution: 'auto' }))
   await full.close()
   assert.deepEqual(await pageStyles(), initialStyles)
   const area = await verify('area', [60, 50], [[0, 0, yellow], [59, 49, yellow]], async () => {
@@ -180,8 +223,6 @@ try {
   })
   await display.locator('#share').click()
   await display.locator('canvas').waitFor()
-  assert.equal(await display.locator('#size').textContent(), '1920 × 1080 px')
-  await display.locator('#resolution').selectOption('original')
   assert.equal(await display.locator('#size').textContent(), '320 × 200 px')
   assert.equal(await display.evaluate(() => window.testStream.active), false)
   console.log('Simulated display stream stopped after capture')
@@ -195,13 +236,16 @@ try {
   for (const [id, format] of [['images', 'png'], ['pdf', 'pdf']]) {
     const batch = await open(id)
     await batch.waitForFunction(format => document.querySelector('#output').value === format, format)
+    assert.equal(await batch.locator('#pdfLayout').isVisible(), format === 'pdf')
     assert.equal(await batch.evaluate(() => chrome.permissions.contains({ origins: ['<all_urls>'] })), false)
     await batch.close()
   }
   console.log('Batch menus and URL validation passed')
 
   const options = await open('options')
+  await options.waitForFunction(() => document.querySelector('[name=resolution]').value === 'original')
   await options.locator('[name=format]').selectOption('pdf')
+  await options.locator('[name=resolution]').selectOption('hd')
   await options.locator('button[type=submit]').click()
   await options.waitForFunction(() => document.querySelector('[role=status]').textContent === 'Options saved')
   await options.reload()
@@ -209,10 +253,28 @@ try {
   assert.equal(await options.locator('kbd').count(), 4)
   await options.close()
 
+  // The saved HD preference used to reduce this page to just 107 × 1080 inside the frame.
+  await page.evaluate(() => {
+    document.body.style.width = '800px'
+    document.body.style.height = '8100px'
+    const line = document.querySelector('p').cloneNode(true)
+    line.style.top = '1144px'
+    document.body.append(line)
+  })
   const quick = await open('quick')
-  const saved = await quick.waitForEvent('download', { timeout: 20000 })
+  const saved = await quick.waitForEvent('download', { timeout: 45000 })
   assert.ok(saved.suggestedFilename().endsWith('.pdf'))
   assert.equal(await saved.failure(), null)
+  const longPage = await readFile(await saved.path())
+  const pages = Array.from(longPage.toString('latin1').matchAll(/\/Width 800 \/Height (\d+)/g), match => Number(match[1]))
+  assert.ok(pages.length > 1 && pages[0] <= 1148, 'Move the first page break above the text')
+  assert.ok(pages.at(-1) >= 288, 'Avoid a nearly empty final page')
+  assert.equal(pages.reduce((sum, height) => sum + height, 0), 8100)
+  assert.ok(longPage.includes('/MediaBox [0 0 595.28 841.89]'))
+  assert.equal(await quick.locator('#pdfLayout').inputValue(), 'auto')
+  await quick.locator('#pdfLayout').selectOption('continuous')
+  assert.deepEqual(await textPixels(quick, 592), originalText)
+  await saved.saveAs('dist/quick.pdf')
   console.log('Options, shortcut list and quick PDF passed')
 
   const location = await open('options')
@@ -265,18 +327,32 @@ try {
     const folder = await root.getDirectoryHandle('Shots')
     const files = []
     for await (const file of folder.values()) {
-      files.push([file.name, await (await file.getFile()).slice(0, 8).text()])
+      const pdf = await (await file.getFile()).text()
+      files.push([file.name, pdf.slice(0, 8), pdf.includes('/Width 800 /Height 8100')])
     }
     return files
   })
   assert.equal(result.length, 1)
   assert.match(result[0][0], /^EasyShot-.*\.pdf$/)
   assert.equal(result[0][1], '%PDF-1.4')
+  assert.equal(result[0][2], true, 'Continuous layout keeps the entire capture on a single page')
   await location.bringToFront()
   await location.locator('button[type=reset]').click()
   await location.getByText('Options saved').waitFor()
   assert.equal(await mode.inputValue(), 'default')
-  assert.equal(await location.evaluate(async () => (await import('./save.js')).savedDirectory()), undefined)
+  // Verify persisted state without depending on the bundler's internal module names.
+  const folderCount = await location.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('easyshot')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      const request = db.transaction('folders').objectStore('folders').count()
+      db.close()
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    }
+  }))
+  assert.equal(folderCount, 0)
   console.log('Save location validation, permission denial, folder persistence, write and reset passed')
 } finally {
   await context.close()

@@ -28,12 +28,18 @@
           </select>
         </label>
         <label>Single capture size
-          <select name="resolution">
-            <option value="auto">Automatic</option>
+          <select name="resolution" aria-describedby="resolutionHint">
             <option value="original">Full resolution</option>
-            <option value="hd">Full HD (1920 × 1080)</option>
+            <option value="hd">Full HD when it fits</option>
           </select>
         </label>
+        <p id="resolutionHint">Full resolution keeps text sharp. Captures larger than 1920 × 1080
+          stay at full resolution unless you resize them in the preview.</p>
+        <label>PDF layout
+          <select name="pdfLayout" aria-describedby="pdfHint"></select>
+        </label>
+        <p id="pdfHint">Auto splits long captures onto A4 pages. Smart breaks look for gaps
+          between lines of text. Choose Continuous to keep each capture on one page.</p>
         <fieldset id="destination">
           <legend>Save location</legend>
           <p>Applies to quick saves, preview downloads and batch exports.</p>

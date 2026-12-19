@@ -1,4 +1,4 @@
-import { api, batchAccess, defaults, menu, shortcuts } from './actions.js'
+import { api, batchAccess, defaults, menu, setupPdfLayout, shortcuts } from './actions.js'
 import { downloadAccess, normalizeFolder, savedDirectory } from './save.js'
 
 const form = document.querySelector('form')
@@ -7,6 +7,8 @@ const destination = form.elements.saveLocation
 const subfolder = form.elements.subfolder
 const choose = document.querySelector('#choose')
 const settings = await api.storage.local.get(defaults)
+if (settings.resolution === 'auto') settings.resolution = 'original'
+setupPdfLayout(form.elements.pdfLayout, settings.pdfLayout)
 let folder
 if (!window.showDirectoryPicker) {
   destination.querySelector('[value=directory]').remove()

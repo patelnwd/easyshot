@@ -1,7 +1,21 @@
 export const api = globalThis.browser ?? chrome
 export const defaults = {
-  delay: '0', format: 'png', resolution: 'auto', saveLocation: 'default', subfolder: ''
+  delay: '0', format: 'png', resolution: 'original', pdfLayout: 'auto', saveLocation: 'default', subfolder: ''
 }
+
+export function setupPdfLayout(select, value, format) {
+  select.add(new Option('Auto · split long pages', 'auto'))
+  select.add(new Option('Continuous', 'continuous'))
+  select.add(new Option('A4 · smart breaks', 'a4'))
+  select.add(new Option('US Letter · smart breaks', 'letter'))
+  select.value = value
+  if (format) {
+    const update = () => { select.parentElement.hidden = format.value !== 'pdf' }
+    format.addEventListener('change', update)
+    update()
+  }
+}
+
 export const batchAccess = { origins: ['<all_urls>'] }
 
 // Only a temporary grant belongs to a batch. Preserve access the user had

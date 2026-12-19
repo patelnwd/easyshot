@@ -49,8 +49,15 @@
       </select>
       <span id="size"></span>
     </div>
+    <label class="group" hidden>PDF layout
+      <select id="pdfLayout"></select>
+    </label>
     <span id="status" role="status"></span>
-    <button id="zoom">Actual size</button>
+    <select id="zoom" aria-label="Preview zoom">
+      <option value="fit">Fit to view</option>
+      <option value="width">Fit to width</option>
+      <option value="actual">Actual size</option>
+    </select>
   </footer>
 </body>
 </html>
